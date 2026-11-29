@@ -18,14 +18,13 @@ class WhatsAppNotificationListener : NotificationListenerService() {
         val text = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT)
             ?: extras.getCharSequence(Notification.EXTRA_TEXT))?.toString()?.trim().orEmpty()
         if (sender.isBlank() || text.isBlank() || text == "‎You have a new message") return
+        val filter = getSharedPreferences("local_demo", MODE_PRIVATE).getString("sender_filter", "").orEmpty().trim()
+        if (filter.isNotEmpty() && !sender.contains(filter, ignoreCase = true)) return
 
         val prefs = getSharedPreferences("local_demo", MODE_PRIVATE)
         val old = runCatching { JSONArray(prefs.getString("messages", "[]")) }.getOrDefault(JSONArray())
         val signature = "$sender|$text"
-        for (i in 0 until old.length()) {
-            val item = old.optJSONObject(i) ?: continue
-            if (item.optString("signature") == signature) return
-        }
+        if (old.length() > 0 && old.optJSONObject(old.length() - 1)?.optString("signature") == signature) return
         val next = JSONArray()
         val start = (old.length() - 79).coerceAtLeast(0)
         for (i in start until old.length()) next.put(old.getJSONObject(i))
