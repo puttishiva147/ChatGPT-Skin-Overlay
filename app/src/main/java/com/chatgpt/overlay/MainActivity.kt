@@ -52,6 +52,7 @@ class MainActivity : ComponentActivity() {
             var messages by remember { mutableStateOf(loadMessages(prefs.getString("messages", null))) }
             var draft by remember { mutableStateOf("") }
             var notificationAccess by remember { mutableStateOf(hasNotificationAccess()) }
+            var senderFilter by remember { mutableStateOf(prefs.getString("sender_filter", "").orEmpty()) }
             refreshMessages = {
                 messages = loadMessages(prefs.getString("messages", null))
                 notificationAccess = hasNotificationAccess()
@@ -76,6 +77,24 @@ class MainActivity : ComponentActivity() {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(if (notificationAccess) "WhatsApp sync: enabled" else "Connect WhatsApp message previews", color = Muted, fontSize = 11.sp)
                         Text(if (notificationAccess) "Settings" else "Enable", color = MainText, fontSize = 12.sp, modifier = Modifier.clickable { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) })
+                    }
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Contact filter", color = Muted, fontSize = 11.sp)
+                        Spacer(Modifier.width(12.dp))
+                        BasicTextField(
+                            value = senderFilter,
+                            onValueChange = {
+                                senderFilter = it
+                                prefs.edit().putString("sender_filter", it).apply()
+                            },
+                            modifier = Modifier.weight(1f).background(Panel, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 9.dp),
+                            textStyle = TextStyle(color = MainText, fontSize = 12.sp),
+                            singleLine = true,
+                            decorationBox = { inner -> Box {
+                                if (senderFilter.isEmpty()) Text("Enter her WhatsApp display name", color = Muted, fontSize = 12.sp)
+                                inner()
+                            } }
+                        )
                     }
                     if (messages.isEmpty()) {
                         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
