@@ -17,4 +17,6 @@ An unofficial offline Android UI prototype with a ChatGPT-inspired dark chat lay
 ## Build
 Open in Android Studio, sync Gradle, then run the app configuration on an Android device.
 
+A GitHub Actions workflow builds a debug APK on pushes to main and uploads it as the `ChatGPT-Overlay-debug-APK` artifact.
+
 Package: com.chatgpt.overlay
