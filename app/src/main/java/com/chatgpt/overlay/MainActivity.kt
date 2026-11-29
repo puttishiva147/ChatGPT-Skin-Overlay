@@ -1,0 +1,119 @@
+package com.chatgpt.overlay
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.json.JSONArray
+import org.json.JSONObject
+
+private val Bg = Color(0xFF212121)
+private val Panel = Color(0xFF2F2F2F)
+private val MainText = Color(0xFFECECEC)
+private val Muted = Color(0xFF9B9B9B)
+private data class ChatMessage(val text: String, val fromUser: Boolean)
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val prefs = getSharedPreferences("local_demo", MODE_PRIVATE)
+        setContent {
+            var messages by remember { mutableStateOf(loadMessages(prefs.getString("messages", null))) }
+            var draft by remember { mutableStateOf("") }
+            fun save(items: List<ChatMessage>) {
+                val array = JSONArray()
+                items.forEach { array.put(JSONObject().put("text", it.text).put("user", it.fromUser)) }
+                prefs.edit().putString("messages", array.toString()).apply()
+            }
+            MaterialTheme(colorScheme = darkColorScheme(background = Bg, surface = Bg, onSurface = MainText, primary = Color.White)) {
+                Column(Modifier.fillMaxSize().background(Bg)) {
+                    Row(Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("☰", color = MainText, fontSize = 22.sp, modifier = Modifier.clickable { messages = emptyList(); save(messages) })
+                            Spacer(Modifier.width(18.dp))
+                            Text("ChatGPT", color = MainText, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                            Text("  ⌄", color = Muted, fontSize = 18.sp)
+                        }
+                        Text("＋", color = MainText, fontSize = 25.sp, modifier = Modifier.clickable { messages = emptyList(); save(messages) })
+                    }
+                    HorizontalDivider(color = Color(0xFF343434), thickness = 0.5.dp)
+                    if (messages.isEmpty()) {
+                        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Box(Modifier.size(54.dp).background(Color(0xFF303030), CircleShape), contentAlignment = Alignment.Center) { Text("✳", fontSize = 30.sp, color = MainText) }
+                                Spacer(Modifier.height(18.dp))
+                                Text("What’s on your mind?", fontSize = 22.sp, color = MainText, fontWeight = FontWeight.Medium)
+                            }
+                        }
+                    } else {
+                        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+                            items(messages) { MessageBubble(it) }
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).background(Panel, RoundedCornerShape(28.dp)).padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("＋", color = MainText, fontSize = 25.sp, modifier = Modifier.padding(end = 8.dp))
+                        BasicTextField(
+                            value = draft, onValueChange = { draft = it },
+                            modifier = Modifier.weight(1f).heightIn(min = 28.dp, max = 110.dp),
+                            textStyle = TextStyle(color = MainText, fontSize = 15.sp, lineHeight = 21.sp),
+                            cursorBrush = androidx.compose.ui.graphics.SolidColor(MainText),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                            keyboardActions = KeyboardActions(onSend = { val v = draft.trim(); if (v.isNotEmpty()) { messages = messages + ChatMessage(v, true); save(messages); draft = "" } }),
+                            decorationBox = { inner -> Box { if (draft.isEmpty()) Text("Message", color = Muted, fontSize = 15.sp); inner() } }
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Box(Modifier.size(34.dp).background(if (draft.isBlank()) Color(0xFF777777) else Color.White, CircleShape).clickable(enabled = draft.isNotBlank()) { messages = messages + ChatMessage(draft.trim(), true); save(messages); draft = "" }, contentAlignment = Alignment.Center) {
+                            Text("↑", color = Color(0xFF202020), fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    Text("Unofficial offline demo · Messages stay on this device", color = Muted, fontSize = 10.sp, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), textAlign = TextAlign.Center)
+                }
+            }
+        }
+    }
+}
+
+private fun loadMessages(raw: String?): List<ChatMessage> {
+    if (raw.isNullOrBlank()) return emptyList()
+    return runCatching {
+        val a = JSONArray(raw)
+        (0 until a.length()).map { i -> val o = a.getJSONObject(i); ChatMessage(o.optString("text"), o.optBoolean("user")) }
+    }.getOrDefault(emptyList())
+}
+
+@Composable
+private fun MessageBubble(message: ChatMessage) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = if (message.fromUser) Arrangement.End else Arrangement.Start) {
+        if (message.fromUser) {
+            Box(Modifier.widthIn(max = 290.dp).background(Color(0xFF303030), RoundedCornerShape(22.dp)).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Text(message.text, color = MainText, fontSize = 15.sp, lineHeight = 22.sp)
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                Box(Modifier.size(28.dp).background(Color(0xFF10A37F), CircleShape), contentAlignment = Alignment.Center) { Text("✳", color = Color.White, fontSize = 17.sp) }
+                Spacer(Modifier.width(12.dp))
+                Text(message.text, color = MainText, fontSize = 15.sp, lineHeight = 23.sp)
+            }
+        }
+    }
+}
