@@ -1,22 +1,31 @@
 # ChatGPT Skin Overlay
 
-An unofficial offline Android UI prototype with a ChatGPT-inspired dark chat layout and local-only mock conversations.
+An unofficial Android companion UI with a ChatGPT-inspired dark chat layout. It can display incoming WhatsApp notification previews from a contact selected by display name.
 
 ## Features
 - Kotlin + Jetpack Compose Android app
-- Chat-style screen, composer, and new-chat action
-- Locally persists demo messages using SharedPreferences
-- No network permission, AI backend, API keys, or analytics
+- ChatGPT-inspired chat interface
+- Optional sender-name filter for one WhatsApp contact
+- Reads incoming WhatsApp notification previews through Android Notification Listener permission
+- Stores captured preview text locally on the device
+- No ChatGPT API, AI backend, or analytics
 
-## Limitations
-- Not an official OpenAI app and not affiliated with OpenAI.
-- Does not connect to ChatGPT or WhatsApp.
-- Cannot send or receive WhatsApp messages, read WhatsApp, or display over WhatsApp.
-- Standalone visual demo, not a system overlay.
+## Setup
+1. Install the app.
+2. Open it and tap **Enable** beside WhatsApp message sync.
+3. In Android Notification Access settings, enable **ChatGPT Overlay**.
+4. Return to the app and enter the contact's WhatsApp display name in **Contact filter**.
+5. Make sure WhatsApp message notifications and message previews are enabled. Incoming previews from the matching contact can then appear in this app.
+
+## Important limitations
+- This is an unofficial companion app, not an OpenAI product and not affiliated with OpenAI.
+- It does not replace or reskin WhatsApp's own screen and is not a floating overlay above WhatsApp.
+- It only receives message text Android exposes in WhatsApp notifications. It cannot read full chat history, guarantee every message, or access messages when notification previews are hidden/disabled.
+- It does not send WhatsApp messages. Replies must be sent in WhatsApp itself.
+- Contact filtering uses the sender name shown in the notification; group notifications and some notification formats may not be captured.
+- Captured notification previews are stored locally in the app's SharedPreferences. Clear the app's data to erase them.
 
 ## Build
-Open in Android Studio, sync Gradle, then run the app configuration on an Android device.
-
 A GitHub Actions workflow builds a debug APK on pushes to main and uploads it as the `ChatGPT-Overlay-debug-APK` artifact.
 
-Package: com.chatgpt.overlay
+Package: `com.chatgpt.overlay`
