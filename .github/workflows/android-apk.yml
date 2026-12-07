@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -36,3 +36,17 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Publish standalone APK for AppKart
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: appkart-latest
+          name: ChatGPT Skin Overlay — Latest APK
+          body: |
+            Latest debug APK built from the repository source.
+            This is a debug-signed build, not a production-signed release.
+          prerelease: true
+          draft: false
+          make_latest: false
+          overwrite_files: true
+          files: |
+            app/build/outputs/apk/debug/*.apk
