@@ -1,9 +1,5 @@
 # ChatGPT Skin Overlay
 
-<p align="center">
-  <a href="https://shiva-technologies-group.vercel.app/"><img src="https://img.shields.io/badge/Explore%20STG-Official%20Website-C9A96E?style=for-the-badge&labelColor=111111" alt="Explore Shiva Technologies Group" /></a>
-</p>
-
 An unofficial Android companion UI with a ChatGPT-inspired dark chat layout. It can display incoming WhatsApp notification previews from a contact selected by display name.
 
 ## Features
@@ -37,9 +33,8 @@ Package: `com.chatgpt.overlay`
 ---
 
 <div align="center">
-  <img src="STG-logo.svg" alt="Shiva Technologies Group (STG) official wordmark" width="240" />
-  <p><strong>Developed &amp; Maintained by Shiva Technologies Group (STG)</strong></p>
-  <p>This project is part of the STG product portfolio. Its product identity, technical scope, licence, and third-party attributions remain as documented above.</p>
+  <a href="https://shiva-technologies-group.vercel.app/"><img src="STG-logo.svg" alt="Shiva Technologies Group" width="140" /></a>
+  <p><sub>Developed by Shiva Technologies Group (STG)</sub></p>
 </div>
 
 
